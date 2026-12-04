@@ -1,5 +1,5 @@
 gin:
-	go run main.go gin
+	go run --race main.go gin
 redis:
 	go run main.go redis
 

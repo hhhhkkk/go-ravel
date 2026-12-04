@@ -2,15 +2,20 @@ package admin
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/hhhhkkk/goravel/internal/ginapi/admin/service"
+	"github.com/hhhhkkk/goravel/internal/ginapi/admin/controller"
 )
 
 type AdminServer struct{}
 
+func NewRouter() *AdminServer {
+	return &AdminServer{}
+}
+
 func (s *AdminServer) RegistryRoute(g *gin.Engine) {
 	group := g.Group("/admin")
-	indexService := &service.IndexService{}
+	indexController := controller.NewIndexController()
 	{
-		group.GET("/index", indexService.Index)
+		group.GET("/index", indexController.Index)
+		group.POST("register", )
 	}
 }
