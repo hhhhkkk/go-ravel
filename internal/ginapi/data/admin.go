@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
+	uuid "github.com/satori/go.uuid"
 	"gorm.io/gorm"
 )
 
@@ -16,6 +17,7 @@ type Admin struct {
 	MfaOpen int
 	MfaSecret string
 	HeadImg string
+	Uuid string
 }
 
 func NewAdmin() Admin {
@@ -26,7 +28,7 @@ func (Admin) TableName() string {
 	return "admins"
 }
 
-func (Admin) toAdmin(admin entity.AdminUser) Admin {
+func (Admin) toEntity(admin entity.AdminUser) Admin {
 	mfaOpen := 0
 	if admin.MfaOpen == true {
 		mfaOpen = 1
@@ -38,6 +40,7 @@ func (Admin) toAdmin(admin entity.AdminUser) Admin {
 		MfaOpen:mfaOpen ,
 		MfaSecret: admin.MfaSecret,
 		HeadImg: admin.HeadImg,
+		Uuid: admin.Uuid,
 	}
 }
 
@@ -47,12 +50,13 @@ func (a *Admin) Add(admin entity.AdminUser) (entity.AdminUser, error) {
 		return admin, err
 	}
 	ctx := context.Background()
-	aa := a.toAdmin(admin)
-	err = gorm.G[Admin](db).Create(ctx, &aa)
+	newAdmin := a.toEntity(admin)
+	newAdmin.Uuid = uuid.NewV4().String()
+	err = gorm.G[Admin](db).Create(ctx, &newAdmin)
 	if err != nil {
 		return admin, err
 	}
-	admin.Id = aa.ID
+	admin.Id = newAdmin.ID
 	return admin, nil
 }
 

@@ -8,4 +8,5 @@ type AdminUser struct {
 	MfaOpen bool `json"mfa_open""`
 	MfaSecret string `json:"mfa_secret"`
 	HeadImg string `json:"head_img"`
+	Uuid string `json:"uuid"`
 }
