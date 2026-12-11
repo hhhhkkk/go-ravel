@@ -13,5 +13,7 @@ func CommonSuccess(ctx *gin.Context, data any) {
 }
 
 func CommonFail(ctx *gin.Context, err error) {
-	ctx.AbortWithError(DEFUALT_BUSINESS_CODE, err)
+	ctx.AbortWithStatusJSON(DEFUALT_BUSINESS_CODE, gin.H{
+		"msg": err.Error(),
+	})
 }
