@@ -8,7 +8,7 @@ import (
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
 )
 
-var ErrNoHeader error = errors.New("login")
+var ErrNoHeader error = errors.New("token is invalid")
 
 func Handle(ctx *gin.Context) {
 	header := ctx.GetHeader("Authorization")
@@ -19,6 +19,6 @@ func Handle(ctx *gin.Context) {
 	if err != nil {
 		common.CommonFail(ctx, err)
 	}
-	ctx.Set("uid", uint(id))
+	ctx.Set("uid", id)
 	ctx.Next()
 }

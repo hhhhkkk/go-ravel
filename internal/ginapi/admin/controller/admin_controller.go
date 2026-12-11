@@ -64,6 +64,11 @@ func (ac *AdminController) Login(ctx *gin.Context) {
 	})
 }
 
-func (AdminController) Mfa(ctx *gin.Context) {
+func (ac AdminController) Mfa(ctx *gin.Context) {
+	uid, err := common.ParseUid(ctx)
+	if err != nil {
+		common.CommonFail(ctx, err)
+	}
+
 	
 }

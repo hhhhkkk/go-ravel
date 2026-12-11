@@ -12,6 +12,8 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
+const APP_NAME = "goravel"
+
 type IWebServer interface {
 	RegistryRoute(gin *gin.Engine)
 }

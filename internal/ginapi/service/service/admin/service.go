@@ -10,6 +10,8 @@ import (
 	"github.com/hhhhkkk/goravel/internal/ginapi/cache"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/dto"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
+	"github.com/pquerna/otp/totp"
+	
 )
 
 type IAdminModel interface{
@@ -17,6 +19,8 @@ type IAdminModel interface{
 	UniqueIdentity(admin entity.AdminUser) bool
 
 	FindByName(admin entity.AdminUser) (entity.AdminUser, error)
+	FindById(admin entity.AdminUser) (entity.AdminUser, error)
+	SetMfa(admin entity.AdminUser) (entity.AdminUser, error)
 }
 
 type AdminService struct {
@@ -92,4 +96,19 @@ func (s *AdminService) Login(dto dto.Login) (string, error) {
 		return "", res.Err()
 	}
 	return token, nil
+}
+
+func (s *AdminService) FindByUid(uid int) (entity.AdminUser, error) {
+	return s.repo.FindById(entity.AdminUser{Id: uint(uid)})
+}
+
+func (s *AdminService) SetMfa(uid int) (entity.AdminUser, error) {
+	au, err := s.FindByUid(uid)
+	if err != nil {
+		return au, err
+	}
+	secret := fmt.Sprintf("%s:%d",au.Name, uid)
+	au.MfaOpen = true
+	au.MfaSecret = secret
+	return s.repo.SetMfa(au)
 }
