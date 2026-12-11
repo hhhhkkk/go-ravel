@@ -1,9 +1,13 @@
 package admin
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"strings"
+	"time"
 
-	"github.com/hhhhkkk/goravel/internal/ginapi/data"
+	"github.com/hhhhkkk/goravel/internal/ginapi/cache"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/dto"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
 )
@@ -11,28 +15,81 @@ import (
 type IAdminModel interface{
 	Add(admin entity.AdminUser) (entity.AdminUser, error)
 	UniqueIdentity(admin entity.AdminUser) bool
+
+	FindByName(admin entity.AdminUser) (entity.AdminUser, error)
 }
 
-type AdminService struct {}
+type AdminService struct {
+	repo IAdminModel
+}
+
+var ErrNeedMfa = errors.New("Mfa")
+var ErrUserNameOrPassword = errors.New("username or password not match")
+
+func NewAdminService(repo IAdminModel) *AdminService {
+	return &AdminService{
+		repo: repo,
+	}
+}
 
 func (s *AdminService) Register(dto dto.RegisterDto) (entity.AdminUser, error) {
-	repo := data.NewAdmin()
 
 	admin := entity.AdminUser{
 		Name: dto.Name,
-		Password: dto.Password,
+		Password: passwordEncrypt(dto.Password),
 		Mobile: dto.Mobile,
 		MfaOpen: dto.MfaOpen,
 		MfaSecret: dto.MfaSecret,
 		HeadImg: dto.HeadImg,
 	}
 
-	if !repo.UniqueIdentity(admin) {
+	if !s.repo.UniqueIdentity(admin) {
 		return admin, errors.New("mobile is not unique")
 	}
-	admin, err := repo.Add(admin)
+	admin, err := s.repo.Add(admin)
 	if err != nil {
 		return admin, err
 	}
 	return admin, nil
+}
+
+func (AdminService) loginCacheKey(admin entity.AdminUser) string {
+	return fmt.Sprintf("User:Login:jwt:%d", admin.Id)
+}
+
+// Login
+func (s *AdminService) Login(dto dto.Login) (string, error) {
+	if len(strings.Trim(dto.Name, "")) == 0 || len(strings.Trim(dto.Password, "")) == 0 {
+		return "", errors.New("retry.")
+	}
+
+	adminEntity, err := s.repo.FindByName(dto.ToEntity())
+	if err != nil {
+		return "", ErrUserNameOrPassword
+	}
+
+	if adminEntity.Password != passwordEncrypt(dto.Password) {
+		return "", ErrUserNameOrPassword
+	}
+
+	token, err := entity.GenJwt(adminEntity.Id)
+	if err != nil {
+		return "", err
+	}
+
+	if adminEntity.MfaOpen {
+		return "", ErrNeedMfa
+	}
+
+	ctx := context.Background()
+	redis, err := cache.GetClient(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	res := redis.SetNX(ctx, s.loginCacheKey(adminEntity), token, 2 * time.Hour)
+	if res.Err() != nil {
+		return "", res.Err()
+	}
+	return token, nil
 }

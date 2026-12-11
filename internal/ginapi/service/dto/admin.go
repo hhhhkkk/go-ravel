@@ -1,5 +1,7 @@
 package dto
 
+import "github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
+
 type RegisterDto struct {
 	Name string `json:"name"`
 	Password string `json:"password"`
@@ -9,3 +11,15 @@ type RegisterDto struct {
 	HeadImg string `json:"head_img, omitempty"`
 }
 
+type Login struct {
+	Name string `json:"name"`
+	Password string `json:"password"`
+	MfaCode string `json:"mfa_code"`
+}
+
+func (l Login) ToEntity() entity.AdminUser {
+	return entity.AdminUser{
+		Name: l.Name,
+		Password: l.Password,
+	}
+}
