@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/hhhhkkk/goravel/internal/ginapi/cache"
+	"github.com/hhhhkkk/goravel/internal/ginapi/common"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/dto"
 	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
 	"github.com/pquerna/otp/totp"
-	
 )
 
 type IAdminModel interface{
@@ -108,7 +108,14 @@ func (s *AdminService) SetMfa(uid int) (entity.AdminUser, error) {
 		return au, err
 	}
 	secret := fmt.Sprintf("%s:%d",au.Name, uid)
+	realSecret, err := totp.Generate(totp.GenerateOpts{
+		Issuer: common.APP_NAME,
+		AccountName: secret,
+	})
+	if err != nil {
+		return au, err
+	}
 	au.MfaOpen = true
-	au.MfaSecret = secret
+	au.MfaSecret = realSecret.Secret()
 	return s.repo.SetMfa(au)
 }

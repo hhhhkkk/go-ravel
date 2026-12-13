@@ -119,3 +119,17 @@ func (a *Admin) FindById(admin entity.AdminUser) (entity.AdminUser, error) {
 	}
 	return result.toEntity(), nil
 }
+
+func (a *Admin) SetMfa(admin entity.AdminUser) (entity.AdminUser, error) {
+	db, err := gorm.Open(getSqllite(), &gorm.Config{})
+	if err != nil {
+		return admin, err
+	}
+
+	ctx := context.Background()
+	_, err = gorm.G[Admin](db).Where("id = ?", admin.Id).Updates(ctx, Admin{
+		MfaSecret: admin.MfaSecret,
+		MfaOpen: 1,
+	})
+	return admin, err
+}

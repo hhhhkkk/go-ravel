@@ -9,6 +9,8 @@ import (
 
 const DEFUALT_BUSINESS_CODE = http.StatusUnprocessableEntity
 
+const APP_NAME = "goravel"
+
 var DefaultUidZero = errors.New("need login")
 
 func CommonSuccess(ctx *gin.Context, data any) {
