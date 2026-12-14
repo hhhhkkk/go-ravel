@@ -29,6 +29,7 @@ type AdminService struct {
 
 var ErrNeedMfa = errors.New("Mfa")
 var ErrUserNameOrPassword = errors.New("username or password not match")
+var ErrMfaNotMatch = errors.New("Mfa not match")
 
 func NewAdminService(repo IAdminModel) *AdminService {
 	return &AdminService{
@@ -66,6 +67,7 @@ func (s *AdminService) Login(dto dto.Login) (string, error) {
 	if len(strings.Trim(dto.Name, "")) == 0 || len(strings.Trim(dto.Password, "")) == 0 {
 		return "", errors.New("retry.")
 	}
+	hasMfaCode := dto.MfaCode != ""
 
 	adminEntity, err := s.repo.FindByName(dto.ToEntity())
 	if err != nil {
@@ -75,14 +77,21 @@ func (s *AdminService) Login(dto dto.Login) (string, error) {
 	if adminEntity.Password != passwordEncrypt(dto.Password) {
 		return "", ErrUserNameOrPassword
 	}
+	if adminEntity.MfaOpen {
+		if !hasMfaCode {
+			return "", ErrNeedMfa
+		}
+
+		ok := totp.Validate(dto.MfaCode, adminEntity.MfaSecret)
+		if !ok {
+			return "",ErrMfaNotMatch
+		}
+	}
+
 
 	token, err := entity.GenJwt(adminEntity.Id)
 	if err != nil {
 		return "", err
-	}
-
-	if adminEntity.MfaOpen {
-		return "", ErrNeedMfa
 	}
 
 	ctx := context.Background()
