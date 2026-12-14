@@ -1,6 +1,10 @@
 package dto
 
-import "github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
+import (
+	"image"
+
+	"github.com/hhhhkkk/goravel/internal/ginapi/service/entity"
+)
 
 type RegisterDto struct {
 	Name string `json:"name"`
@@ -22,4 +26,10 @@ func (l Login) ToEntity() entity.AdminUser {
 		Name: l.Name,
 		Password: l.Password,
 	}
+}
+
+
+type Mfa struct {
+	Str string
+	Img image.Image
 }

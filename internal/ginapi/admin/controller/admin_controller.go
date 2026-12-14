@@ -70,11 +70,12 @@ func (ac AdminController) Mfa(ctx *gin.Context) {
 		common.CommonFail(ctx, err)
 	}
 
-	au, err := ac.adminService.SetMfa(uid)
+	mfa, err := ac.adminService.SetMfa(uid)
 	if err != nil {
 		common.CommonFail(ctx, err)
 	}
 	common.CommonSuccess(ctx, gin.H{
-		"secret": au.MfaSecret,
+		"str": mfa.Str,
+		"img": mfa.Img,
 	})
 }

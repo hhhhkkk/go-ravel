@@ -102,10 +102,12 @@ func (s *AdminService) FindByUid(uid int) (entity.AdminUser, error) {
 	return s.repo.FindById(entity.AdminUser{Id: uint(uid)})
 }
 
-func (s *AdminService) SetMfa(uid int) (entity.AdminUser, error) {
+func (s *AdminService) SetMfa(uid int) (dto.Mfa, error) {
+	ret := dto.Mfa{}
+
 	au, err := s.FindByUid(uid)
 	if err != nil {
-		return au, err
+		return ret, err
 	}
 	secret := fmt.Sprintf("%s:%d",au.Name, uid)
 	realSecret, err := totp.Generate(totp.GenerateOpts{
@@ -113,9 +115,19 @@ func (s *AdminService) SetMfa(uid int) (entity.AdminUser, error) {
 		AccountName: secret,
 	})
 	if err != nil {
-		return au, err
+		return ret, err
 	}
 	au.MfaOpen = true
 	au.MfaSecret = realSecret.Secret()
-	return s.repo.SetMfa(au)
+	au, err = s.repo.SetMfa(au)
+	if err != nil {
+		return ret, err
+	}
+	ret.Str = realSecret.String()
+	tmpImg, err := realSecret.Image(20, 20)
+	if err != nil{
+		return ret, nil
+	}
+	ret.Img = tmpImg
+	return ret, nil
 }
