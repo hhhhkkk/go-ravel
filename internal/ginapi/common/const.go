@@ -2,7 +2,10 @@ package common
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
+	"path/filepath"
+	"sync"
 
 	"github.com/gin-gonic/gin"
 )
@@ -29,4 +32,25 @@ func ParseUid(ctx *gin.Context) (int, error) {
 		return uid, DefaultUidZero
 	}
 	return uid, nil
+}
+
+func RootPath() string {
+	value := sync.OnceValue(func() string {
+		ret, err := filepath.Abs("")
+		if err != nil {
+			return ""
+		}
+		return ret
+	})()
+	return value
+}
+
+func AbsPath(path string) string {
+	withRoot := fmt.Sprintf("%s/%s", RootPath(), path)
+
+	fullPath, err := filepath.Abs(withRoot)
+	if err != nil {
+		return path
+	}
+	return fullPath
 }

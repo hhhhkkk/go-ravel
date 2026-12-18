@@ -65,7 +65,7 @@ func GetClient(ctx context.Context) (*redis.Client, error) {
 			}
 		})
 		v.WatchConfig()
-		
+
 		return s, nil
 	})()
 	if err != nil {

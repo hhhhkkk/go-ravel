@@ -1,0 +1,8 @@
+p, editor, /admin/casbin/articles, GET|POST
+p, editor, /admin/casbin/articles/:id, GET|PUT
+p, viewer, /admin/casbin/articles, GET
+p, viewer, /admin/casbin/articles/:id, GET
+
+g, alice, admin
+g, bob, editor
+g, carol, viewer

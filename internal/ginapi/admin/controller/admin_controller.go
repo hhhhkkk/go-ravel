@@ -11,8 +11,8 @@ import (
 	adminService "github.com/hhhhkkk/goravel/internal/ginapi/service/service/admin"
 )
 
-type AdminController struct{
-	adminService  *adminService.AdminService
+type AdminController struct {
+	adminService *adminService.AdminService
 }
 
 func NewAdminController(adminService *adminService.AdminService) AdminController {
@@ -46,13 +46,13 @@ func (ac *AdminController) Login(ctx *gin.Context) {
 		common.CommonFail(ctx, err)
 	}
 
-	token, err :=  ac.adminService.Login(loginDto)
+	token, err := ac.adminService.Login(loginDto)
 	if err != nil {
 		if errors.Is(err, adminService.ErrNeedMfa) {
 			ctx.AbortWithStatusJSON(200, gin.H{
 				"code": 100001,
 				"data": token,
-				"msg": "need mfa",
+				"msg":  "need mfa",
 			})
 		} else {
 			common.CommonFail(ctx, err)
