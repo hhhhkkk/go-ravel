@@ -1,0 +1,4 @@
+api_key: ENV_KEY
+host: "https://api.deepseek.com"
+model_name: "deepseek-flash"
+max_loop: 10

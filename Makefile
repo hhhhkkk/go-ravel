@@ -5,3 +5,6 @@ redis:
 
 hr:
 	go run -race main.go hr
+
+hn:
+	go run -race main.go harness
